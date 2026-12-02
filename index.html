@@ -59,10 +59,11 @@ h1 {
 
 #cards {
     display: none;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: 1fr;
     gap: 18px;
     margin: 0 auto 25px;
     width: 100%;
+    max-width: 460px;
 }
 
 .card {
@@ -73,6 +74,8 @@ h1 {
     min-height: 350px;
     text-align: left;
     box-shadow: 0 18px 50px rgba(0,0,0,0.45);
+    display: flex;
+    flex-direction: column;
 
     animation: cardAppear 0.4s ease;
 }
@@ -95,6 +98,7 @@ h1 {
 
 .category {
     display: inline-block;
+    align-self: flex-start;
     border-radius: 50px;
     padding: 8px 13px;
     font-size: 13px;
@@ -125,6 +129,28 @@ h1 {
 .effect {
     font-size: 17px;
     line-height: 1.6;
+}
+
+.note {
+    font-size: 13px;
+    line-height: 1.5;
+    color: #5d6b78;
+    background: #f3f5f7;
+    border-radius: 10px;
+    padding: 9px 12px;
+    margin-top: 14px;
+}
+
+.concept {
+    margin-top: auto;
+    padding-top: 18px;
+    font-size: 14px;
+    color: #5d6b78;
+    border-top: 1px solid #e1e6eb;
+}
+
+.concept strong {
+    color: #17202a;
 }
 
 /* BOUTONS */
@@ -193,6 +219,29 @@ button:disabled {
     color: #d2dbe3;
 }
 
+.history li .h-title {
+    color: white;
+    font-weight: bold;
+}
+
+.history li .h-detail {
+    display: block;
+    font-size: 14px;
+    line-height: 1.5;
+    margin-top: 3px;
+}
+
+.history li .h-concept {
+    display: block;
+    font-size: 13px;
+    color: #8795a3;
+    margin-top: 2px;
+}
+
+.history li {
+    padding: 8px 0;
+}
+
 .empty {
     color: #8795a3;
     font-style: italic;
@@ -201,10 +250,6 @@ button:disabled {
 /* MOBILE */
 
 @media (max-width: 800px) {
-
-    #cards {
-        grid-template-columns: 1fr;
-    }
 
     .card {
         min-height: auto;
@@ -226,7 +271,7 @@ button:disabled {
     <h1>🎴 Piocheur de cartes</h1>
 
     <div class="subtitle">
-        Événements techniques et infrastructures
+        HexEcon Dominion · Cartes événement
     </div>
 
     <!-- COMPTEURS -->
@@ -235,7 +280,7 @@ button:disabled {
 
         <div class="stat">
             🃏 Cartes restantes :
-            <span id="remaining">60</span>
+            <span id="remaining">24</span>
         </div>
 
         <div class="stat">
@@ -262,16 +307,10 @@ button:disabled {
         </button>
 
         <button
-            class="primary big"
-            id="draw3Btn">
-            🎴🎴🎴 TIRER 3 CARTES
-        </button>
-
-        <button
             class="secondary"
             id="returnBtn"
             disabled>
-            ↩ Remettre les dernières cartes
+            ↩ Remettre la dernière carte
         </button>
 
         <button
@@ -303,443 +342,226 @@ button:disabled {
 <script>
 
 /* =========================================================
-   LES 60 CARTES
+   LES 24 CARTES (3 familles × 8 cartes)
    ========================================================= */
+
+const NOTE_DEPRECIATION =
+    "Quand une carte vous fait retirer des infrastructures, retirez les plus anciennes (les premières posées, les plus proches de votre centre de départ), parmi celles que la carte vise. Les infrastructures retirées retournent dans votre réserve et les côtés qu’elles occupaient redeviennent libres.";
 
 const cards = [
 
 /* =========================================================
-   PROGRÈS TECHNIQUE TEMPORAIRE
+   FAMILLE 1 : PROGRÈS TECHNIQUE
    ========================================================= */
 
 {
-    cat: "Progrès technique temporaire",
+    cat: "Progrès technique",
     cls: "progres",
     title: "Innovation logistique",
-    text: "Une nouvelle méthode de transport réduit temporairement les coûts d’infrastructure. Construisez une infrastructure gratuitement."
+    text: "Ce tour-ci, votre prochaine infrastructure est gratuite (0 K, 0 L).",
+    concept: "Choc de productivité positif"
 },
 
 {
-    cat: "Progrès technique temporaire",
-    cls: "progres",
-    title: "Avancée en ingénierie",
-    text: "Une technologie permet de doubler l’efficacité du travail pour un tour. Multipliez vos unités L par 2 ce tour-ci."
-},
-
-{
-    cat: "Progrès technique temporaire",
-    cls: "progres",
-    title: "Découverte d’un procédé écoénergétique",
-    text: "Les usines consomment moins de ressources. Réduisez le coût de construction d’un centre de production à 3K, 1L."
-},
-
-{
-    cat: "Progrès technique temporaire",
-    cls: "progres",
-    title: "Automatisation temporaire",
-    text: "Les machines remplacent une partie du travail humain. Vous pouvez construire deux infrastructures pour le prix d’une."
-},
-
-{
-    cat: "Progrès technique temporaire",
+    cat: "Progrès technique",
     cls: "progres",
     title: "Partenariat universitaire",
-    text: "Une collaboration avec un centre de recherche augmente la productivité du capital. Gagnez immédiatement 2K supplémentaires."
+    text: "Recevez immédiatement 2 K.",
+    concept: "Externalité de R&D"
 },
 
 {
-    cat: "Progrès technique temporaire",
+    cat: "Progrès technique",
     cls: "progres",
-    title: "Réduction fiscale pour l’innovation",
-    text: "Une politique publique encourage les investissements. Vous pouvez construire une infrastructure sans puiser dans vos ressources."
+    title: "Réduction fiscale à l’investissement",
+    text: "Jusqu’à la fin de votre prochain tour, vos infrastructures coûtent 1 K de moins.",
+    concept: "Politique d’incitation"
 },
 
 {
-    cat: "Progrès technique temporaire",
-    cls: "progres",
-    title: "Programme de formation accélérée",
-    text: "Le capital humain s’améliore. Utilisez 1L de moins pour chaque construction ce tour-ci."
-},
-
-{
-    cat: "Progrès technique temporaire",
+    cat: "Progrès technique",
     cls: "progres",
     title: "Digitalisation des échanges",
-    text: "Les transactions deviennent plus rapides. Vous pouvez échanger des ressources même sans connexion directe."
+    text: "Jusqu’à la fin de votre prochain tour, vos échanges se font à 1 pour 1.",
+    concept: "Baisse des coûts de transaction"
 },
 
 {
-    cat: "Progrès technique temporaire",
+    cat: "Progrès technique",
+    cls: "progres",
+    title: "Automatisation",
+    text: "À votre prochaine récolte, chaque tuile activée qui porte l’un de vos centres rapporte 1 unité de plus.",
+    concept: "Substitution capital-travail"
+},
+
+{
+    cat: "Progrès technique",
     cls: "progres",
     title: "Maintenance prédictive",
-    text: "Les infrastructures existantes durent plus longtemps. Ignorez une carte de dépréciation ce tour-ci."
+    text: "Gardez cette carte face visible. Défaussez-la pour annuler la prochaine carte Dépréciation que vous piochez.",
+    concept: "Réduction du taux de dépréciation"
 },
 
 {
-    cat: "Progrès technique temporaire",
+    cat: "Progrès technique",
     cls: "progres",
-    title: "Optimisation énergétique",
-    text: "Une innovation réduit les pertes de production. Gagnez 1 point de victoire supplémentaire si vous construisez un centre de production ce tour-ci."
+    title: "Grappe d’innovation",
+    text: "Recevez 1 K pour chacun de vos centres qui a un autre de vos centres sur une tuile voisine.",
+    concept: "Économies d’agglomération"
 },
 
 {
-    cat: "Progrès technique temporaire",
+    cat: "Progrès technique",
     cls: "progres",
-    title: "Robotisation expérimentale",
-    text: "Des robots automatisent une partie de la production. Réduisez le coût en L de 50 % pour un tour."
-},
-
-{
-    cat: "Progrès technique temporaire",
-    cls: "progres",
-    title: "Logiciel d’optimisation logistique",
-    text: "Un nouvel algorithme améliore la coordination des transports. +1 ressource transférable sans coût supplémentaire."
-},
-
-{
-    cat: "Progrès technique temporaire",
-    cls: "progres",
-    title: "Découverte d’un matériau composite",
-    text: "Les infrastructures deviennent plus légères et durables. Payez 1K de moins pour toute nouvelle construction."
-},
-
-{
-    cat: "Progrès technique temporaire",
-    cls: "progres",
-    title: "Intelligence artificielle prédictive",
-    text: "L’IA anticipe les défaillances. Évitez tout effet de régression technique au prochain tour."
-},
-
-{
-    cat: "Progrès technique temporaire",
-    cls: "progres",
-    title: "Coopération industrielle régionale",
-    text: "Les clusters technologiques échangent librement leurs innovations. Doublez votre production sur une tuile au choix."
-},
-
-{
-    cat: "Progrès technique temporaire",
-    cls: "progres",
-    title: "Réseau énergétique intelligent",
-    text: "L’électricité est redistribuée plus efficacement. Réduisez les coûts énergétiques de moitié pour un tour."
-},
-
-{
-    cat: "Progrès technique temporaire",
-    cls: "progres",
-    title: "Nouvelle technique de recyclage",
-    text: "Transformez une ressource perdue (L, K) en ressource active."
-},
-
-{
-    cat: "Progrès technique temporaire",
-    cls: "progres",
-    title: "Soutien international à la recherche",
-    text: "Recevez une subvention étrangère. Ajoutez 2K à vos ressources disponibles ce tour."
-},
-
-{
-    cat: "Progrès technique temporaire",
-    cls: "progres",
-    title: "Innovation participative",
-    text: "Les travailleurs proposent des améliorations. +1 production par infrastructure ce tour."
-},
-
-{
-    cat: "Progrès technique temporaire",
-    cls: "progres",
-    title: "Production modulaire",
-    text: "Les installations sont plus flexibles. Vous pouvez déplacer une infrastructure sur une autre tuile gratuitement."
+    title: "Subvention verte",
+    text: "Votre prochain centre coûte 1 L de moins. L’effet disparaît au bout de trois de vos tours s’il n’a pas servi.",
+    concept: "Subvention ciblée"
 },
 
 
 /* =========================================================
-   RÉGRESSION TECHNIQUE TEMPORAIRE
+   FAMILLE 2 : RÉGRESSION TECHNIQUE
    ========================================================= */
 
 {
-    cat: "Régression technique temporaire",
+    cat: "Régression technique",
     cls: "regression",
     title: "Panne industrielle",
-    text: "Une machine essentielle tombe en panne. Doublez les coûts en K pour construire une infrastructure ce tour-ci."
+    text: "Jusqu’à la fin de votre prochain tour, le coût en K de vos infrastructures est doublé.",
+    concept: "Choc de productivité négatif"
 },
 
 {
-    cat: "Régression technique temporaire",
-    cls: "regression",
-    title: "Grève des techniciens",
-    text: "Les travaux ralentissent. Chaque construction requiert 1L supplémentaire."
-},
-
-{
-    cat: "Régression technique temporaire",
+    cat: "Régression technique",
     cls: "regression",
     title: "Cyberattaque",
-    text: "Les systèmes numériques sont paralysés. Vous ne pouvez ni échanger ni construire pendant ce tour."
+    text: "Ce tour-ci, vous ne pouvez ni construire ni échanger.",
+    concept: "Arrêt de production"
 },
 
 {
-    cat: "Régression technique temporaire",
+    cat: "Régression technique",
     cls: "regression",
-    title: "Pénurie de pièces détachées",
-    text: "Les approvisionnements ralentissent. Chaque construction coûte 1K de plus."
+    title: "Grève des techniciens",
+    text: "Jusqu’à la fin de votre prochain tour, chaque construction coûte 1 L de plus.",
+    concept: "Conflit du facteur travail"
 },
 
 {
-    cat: "Régression technique temporaire",
+    cat: "Régression technique",
     cls: "regression",
-    title: "Obsolescence informatique",
-    text: "Un logiciel critique cesse de fonctionner. Vous devez suspendre vos constructions d’infrastructure pour un tour."
+    title: "Pénurie de pièces",
+    text: "Jusqu’à la fin de votre prochain tour, chaque construction coûte 1 K de plus.",
+    concept: "Rupture d’approvisionnement"
 },
 
 {
-    cat: "Régression technique temporaire",
+    cat: "Régression technique",
     cls: "regression",
-    title: "Erreur d’ingénierie",
-    text: "Un plan de construction est incorrect. Une infrastructure construite ce tour-ci est immédiatement perdue."
+    title: "Inflation des intrants",
+    text: "Jusqu’à la fin de votre prochain tour, vos échanges se font à 3 pour 1.",
+    concept: "Hausse du prix des facteurs"
 },
 
 {
-    cat: "Régression technique temporaire",
+    cat: "Régression technique",
     cls: "regression",
-    title: "Surcoût énergétique",
-    text: "Les prix de l’énergie montent. Augmentez de 50% les coûts en K pour vos constructions."
+    title: "Goulot d’étranglement",
+    text: "Ce tour-ci, vous n’avez qu’une seule action (au lieu de 2).",
+    concept: "Capacité contrainte"
 },
 
 {
-    cat: "Régression technique temporaire",
+    cat: "Régression technique",
     cls: "regression",
-    title: "Défaut de coordination",
-    text: "Les équipes travaillent de manière inefficace. Réduisez vos gains de ressources de moitié ce tour-ci."
+    title: "Choc énergétique",
+    text: "À votre prochaine récolte, les tuiles qui portent vos centres ne rapportent rien.",
+    concept: "Choc d’offre"
 },
 
 {
-    cat: "Régression technique temporaire",
+    cat: "Régression technique",
     cls: "regression",
-    title: "Rupture d’approvisionnement international",
-    text: "Une perturbation logistique empêche la réception de matériaux. Vous ne pouvez pas construire de centre de production ce tour."
-},
-
-{
-    cat: "Régression technique temporaire",
-    cls: "regression",
-    title: "Problème de compatibilité technologique",
-    text: "Les nouvelles machines ne fonctionnent pas avec les anciennes. Une infrastructure de votre choix devient inutilisable pour un tour."
-},
-
-{
-    cat: "Régression technique temporaire",
-    cls: "regression",
-    title: "Coupure d’électricité",
-    text: "Une panne majeure bloque toute production. Aucun gain de ressources ce tour-ci."
-},
-
-{
-    cat: "Régression technique temporaire",
-    cls: "regression",
-    title: "Erreur de conception",
-    text: "Les plans de construction contiennent une erreur. Les infrastructures construites ce tour coûtent +1K et +1L."
-},
-
-{
-    cat: "Régression technique temporaire",
-    cls: "regression",
-    title: "Bug de mise à jour",
-    text: "Un logiciel industriel défectueux perturbe la chaîne de production. Aucune optimisation possible pendant deux tours."
-},
-
-{
-    cat: "Régression technique temporaire",
-    cls: "regression",
-    title: "Perte de savoir-faire",
-    text: "Une génération de techniciens part à la retraite. Coûts en L +50 % pendant un tour."
-},
-
-{
-    cat: "Régression technique temporaire",
-    cls: "regression",
-    title: "Contrefaçon de pièces importées",
-    text: "Les pièces utilisées sont défectueuses. Une infrastructure échoue automatiquement."
-},
-
-{
-    cat: "Régression technique temporaire",
-    cls: "regression",
-    title: "Incident de cybersécurité",
-    text: "Des données de production sont corrompues. Vous perdez 1K pour les restaurer."
-},
-
-{
-    cat: "Régression technique temporaire",
-    cls: "regression",
-    title: "Réglementation inattendue",
-    text: "De nouvelles normes ralentissent les chantiers. Réduisez de moitié le nombre d’infrastructures constructibles ce tour."
-},
-
-{
-    cat: "Régression technique temporaire",
-    cls: "regression",
-    title: "Grêle destructrice",
-    text: "Les équipements extérieurs sont endommagés. Supprimez une infrastructure aléatoire."
-},
-
-{
-    cat: "Régression technique temporaire",
-    cls: "regression",
-    title: "Rupture de brevet",
-    text: "Vous perdez l’accès temporaire à une technologie clé. Les coûts augmentent de 1K sur toutes les tuiles industrielles."
-},
-
-{
-    cat: "Régression technique temporaire",
-    cls: "regression",
-    title: "Sous-traitance défaillante",
-    text: "Votre fournisseur externe échoue à livrer. Retard de production d’un tour complet."
+    title: "Désorganisation",
+    text: "Défaussez 1 K et 1 L (ou ce que vous avez, si vous en avez moins).",
+    concept: "Défaillance d’allocation"
 },
 
 
 /* =========================================================
-   DÉPRÉCIATION ACCÉLÉRÉE DES INFRASTRUCTURES
+   FAMILLE 3 : DÉPRÉCIATION ACCÉLÉRÉE DES INFRASTRUCTURES
    ========================================================= */
 
 {
     cat: "Dépréciation accélérée des infrastructures",
     cls: "depreciation",
     title: "Corrosion accélérée",
-    text: "Des conditions météorologiques extrêmes endommagent vos installations. Retirez deux infrastructures les plus anciennes."
+    text: "Retirez vos 2 infrastructures les plus anciennes.",
+    concept: "Dépréciation élevée sur du capital usé",
+    note: NOTE_DEPRECIATION
 },
 
 {
     cat: "Dépréciation accélérée des infrastructures",
     cls: "depreciation",
     title: "Séisme mineur",
-    text: "Une partie de vos routes est détruite. Choisissez une infrastructure connectée à un centre et retirez-la."
+    text: "Retirez votre plus ancienne infrastructure posée sur un côté d’une tuile voisine de l’un de vos centres.",
+    concept: "Destruction de capital",
+    note: NOTE_DEPRECIATION
 },
 
 {
     cat: "Dépréciation accélérée des infrastructures",
     cls: "depreciation",
-    title: "Inondations",
-    text: "Des pluies intenses isolent vos centres de production. Vous ne pouvez pas échanger de ressources pendant un tour."
+    title: "Tempête",
+    text: "Retirez vos 2 infrastructures les plus anciennes.",
+    concept: "Aléa climatique",
+    note: NOTE_DEPRECIATION
 },
 
 {
     cat: "Dépréciation accélérée des infrastructures",
     cls: "depreciation",
-    title: "Vieillissement des matériaux",
-    text: "L’usure du temps réduit la fiabilité des infrastructures. Retirez une infrastructure aléatoire."
+    title: "Obsolescence",
+    text: "Retirez votre plus ancienne infrastructure.",
+    concept: "Déclassement technologique",
+    note: NOTE_DEPRECIATION
 },
 
 {
     cat: "Dépréciation accélérée des infrastructures",
     cls: "depreciation",
-    title: "Maintenance différée",
-    text: "Faute de budget, les réparations sont reportées. Vous perdez 1 point de victoire si vous ne reconstruisez pas une infrastructure au prochain tour."
+    title: "Vétusté du réseau",
+    text: "Retirez 1 infrastructure (la plus ancienne) par centre que vous possédez au-delà de 2.",
+    concept: "Coût d’entretien croissant",
+    note: NOTE_DEPRECIATION
 },
 
 {
     cat: "Dépréciation accélérée des infrastructures",
     cls: "depreciation",
-    title: "Tempête de grande ampleur",
-    text: "Les réseaux de transport sont endommagés. Retirez deux infrastructures non adjacentes."
+    title: "Inondation portuaire",
+    text: "Retirez toutes vos infrastructures posées sur un côté d’une tuile de la zone Océan.",
+    concept: "Exposition au risque côtier",
+    note: NOTE_DEPRECIATION + " Une infrastructure est « dans une zone » quand elle borde une tuile de cette zone."
 },
 
 {
     cat: "Dépréciation accélérée des infrastructures",
     cls: "depreciation",
-    title: "Effondrement d’un pont",
-    text: "La liaison entre deux tuiles est coupée. Aucun échange possible sur ce lien jusqu’à reconstruction."
+    title: "Glissement de terrain",
+    text: "Retirez votre plus ancienne infrastructure posée sur un côté d’une tuile de la zone Montagne.",
+    concept: "Risque géomorphologique",
+    note: NOTE_DEPRECIATION + " Une infrastructure est « dans une zone » quand elle borde une tuile de cette zone."
 },
 
 {
     cat: "Dépréciation accélérée des infrastructures",
     cls: "depreciation",
-    title: "Pollution du sol",
-    text: "Une infrastructure devient inutilisable. Retirez-la immédiatement."
-},
-
-{
-    cat: "Dépréciation accélérée des infrastructures",
-    cls: "depreciation",
-    title: "Gel des investissements publics",
-    text: "Aucun entretien possible ce tour-ci. Toutes les infrastructures construites précédemment subissent une perte d’efficacité (ne comptent pas pour la connexion)."
-},
-
-{
-    cat: "Dépréciation accélérée des infrastructures",
-    cls: "depreciation",
-    title: "Érosion côtière",
-    text: "Les installations portuaires sont endommagées. Retirez une infrastructure située sur une tuile océan/rivière."
-},
-
-{
-    cat: "Dépréciation accélérée des infrastructures",
-    cls: "depreciation",
-    title: "Affaissement du sol",
-    text: "Une tuile devient instable. Détruisez une infrastructure construite sur terrain sans capital physique."
-},
-
-{
-    cat: "Dépréciation accélérée des infrastructures",
-    cls: "depreciation",
-    title: "Température extrême",
-    text: "Une vague de chaleur endommage les matériaux. Les infrastructures coûtent +1K à entretenir pendant 2 tours."
-},
-
-{
-    cat: "Dépréciation accélérée des infrastructures",
-    cls: "depreciation",
-    title: "Pannes en série",
-    text: "Une cascade de défaillances réduit l’efficacité du réseau. -1 production sur toutes les tuiles connectées."
-},
-
-{
-    cat: "Dépréciation accélérée des infrastructures",
-    cls: "depreciation",
-    title: "Incendie accidentel",
-    text: "Un centre de production est détruit. Retirez une infrastructure et perdez 1K."
-},
-
-{
-    cat: "Dépréciation accélérée des infrastructures",
-    cls: "depreciation",
-    title: "Dépassement budgétaire chronique",
-    text: "L’entretien devient trop coûteux. Supprimez l’infrastructure la plus ancienne."
-},
-
-{
-    cat: "Dépréciation accélérée des infrastructures",
-    cls: "depreciation",
-    title: "Sable et corrosion marine",
-    text: "Les zones côtières se dégradent plus vite. Toutes les infrastructures sur les bords du plateau sont perdues."
-},
-
-{
-    cat: "Dépréciation accélérée des infrastructures",
-    cls: "depreciation",
-    title: "Obsolescence accélérée",
-    text: "De nouvelles normes rendent certaines installations obsolètes. Retirez une infrastructure non modernisée."
-},
-
-{
-    cat: "Dépréciation accélérée des infrastructures",
-    cls: "depreciation",
-    title: "Retrait des investisseurs",
-    text: "Faute de capitaux, l’entretien est annulé. Une infrastructure s’effondre."
-},
-
-{
-    cat: "Dépréciation accélérée des infrastructures",
-    cls: "depreciation",
-    title: "Mauvais drainage",
-    text: "Les fondations sont fragilisées. -50 % d’efficacité sur une tuile agricole ou urbaine."
-},
-
-{
-    cat: "Dépréciation accélérée des infrastructures",
-    cls: "depreciation",
-    title: "Météo extrême répétée",
-    text: "Les intempéries prolongées endommagent le réseau. Perdez 1 infrastructure par tuile exposée pendant 2 tours."
+    title: "Défaut d’entretien",
+    text: "Si vous avez plus de 5 infrastructures, retirez les 2 plus anciennes ; sinon retirez la plus ancienne.",
+    concept: "Sous-investissement de maintenance",
+    note: NOTE_DEPRECIATION
 }
 
 ];
@@ -836,9 +658,14 @@ function updateDisplay() {
 
             return `
                 <li>
-                    ${escapeHTML(card.title)}
-                    —
-                    ${escapeHTML(card.cat)}
+                    <span class="h-title">${escapeHTML(card.title)}</span>
+                    — ${escapeHTML(card.cat)}
+                    <span class="h-detail">
+                        Effet : ${escapeHTML(card.text)}
+                    </span>
+                    <span class="h-concept">
+                        Concept économique : ${escapeHTML(card.concept)}
+                    </span>
                 </li>
             `;
 
@@ -912,6 +739,15 @@ function displayCards(cardsToDisplay) {
                 ${escapeHTML(card.text)}
             </div>
 
+            ${card.note
+                ? `<div class="note">${escapeHTML(card.note)}</div>`
+                : ""}
+
+            <div class="concept">
+                Concept économique :
+                <strong>${escapeHTML(card.concept)}</strong>
+            </div>
+
         `;
 
 
@@ -951,52 +787,6 @@ function drawOneCard() {
 
 
     displayCards([card]);
-
-
-    document.getElementById("returnBtn")
-        .disabled = false;
-
-
-    updateDisplay();
-
-}
-
-
-/* =========================================================
-   TIRER 3 CARTES
-   ========================================================= */
-
-function drawThreeCards() {
-
-    if (deck.length < 3) {
-
-        alert(
-            "Il ne reste pas assez de cartes pour tirer 3 cartes."
-        );
-
-        return;
-
-    }
-
-
-    const threeCards = [];
-
-
-    for (let i = 0; i < 3; i++) {
-
-        const card = deck.pop();
-
-        threeCards.push(card);
-
-        drawn.push(card);
-
-    }
-
-
-    lastDrawn = threeCards;
-
-
-    displayCards(threeCards);
 
 
     document.getElementById("returnBtn")
@@ -1067,14 +857,6 @@ document
     .addEventListener(
         "click",
         drawOneCard
-    );
-
-
-document
-    .getElementById("draw3Btn")
-    .addEventListener(
-        "click",
-        drawThreeCards
     );
 
 
